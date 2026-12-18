@@ -3,7 +3,7 @@
   'use strict';
   // Uses tuple strings rather than arithmetic hashes: adjacent bins cannot alias.
   function createNeighborhood(cars, people, lights, cellSize = 24) {
-    const bins = new Map();
+    const bins = new Map(),spares=[];
     const cell = (value) => Math.floor(value / cellSize);
     const key = (x, z) => x + ',' + z;
     for (const signal of lights) signal.walkers = people.filter(p => p.j === signal);
@@ -22,21 +22,25 @@
       return result;
     }
     return function refreshNeighborhood() {
+      for(const bin of bins.values()){bin.people.length=bin.cars.length=0;spares.push(bin)}
       bins.clear();
       for (const [items, group] of [[cars, 'cars'], [people, 'people']]) {
         for (const item of items) {
           const id = key(cell(item.x), cell(item.z));
           let bin = bins.get(id);
-          if (!bin) { bin = { cars: [], people: [] }; bins.set(id, bin); }
+          if (!bin) { bin = spares.pop() || { cars: [], people: [] }; bins.set(id, bin); }
           bin[group].push(item);
         }
       }
+      // The 13 m pedestrian vehicle test lies inside each driver's 24 m search.
+      for(const p of people){if(p.vehicles)p.vehicles.length=0;else p.vehicles=[]}
       for (let i=0;i<cars.length;i++){
         const vehicle=cars[i];vehicle.order=i;
         vehicle.walkers = nearby(vehicle,24,'people',vehicle.walkers);
+        for(const p of vehicle.walkers)if(Math.abs(p.x-vehicle.x)<13&&Math.abs(p.z-vehicle.z)<13)p.vehicles.push(vehicle);
         vehicle.neighbors = nearby(vehicle,38,'cars',vehicle.neighbors);
       }
-      for (const person of people) person.vehicles = nearby(person, 13, 'cars',person.vehicles);
+
     };
   }
   // Broadphase for rigid vehicle collision. Six-metre bins with 3-by-3
