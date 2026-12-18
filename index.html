@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Ginza Drive 5.2.0 · Tokyo</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23ec544d%22%2F%3E%3Cpath%20d%3D%22M14%2051%2027%2013h10l13%2038M21%2036h22%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--panel:#111820f2;--edge:#ffffff29;--ink:#f7f5ec;--muted:#afbfca;--red:#ff634a;--aqua:#67f7da;--gold:#ffd495;--pad:clamp(14px,2.35vw,38px)}
+body{margin:0;background:#121920;color:var(--ink);font:14px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas{display:block}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;padding:0;touch-action:manipulation}
+button:hover{background:#ffffff18}button:active{filter:brightness(.84)}:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+header,aside,footer,nav,section,address,#guide{position:fixed}
+header,nav{top:var(--pad);display:flex;align-items:center}
+header{left:var(--pad);gap:12px;text-shadow:0 2px 8px #000;pointer-events:none}
+header strong{font:bold italic 29px/1 Georgia,serif;letter-spacing:-1.1px}
+#area,.caps{display:block;font:bold 10px/1.4 system-ui;letter-spacing:1.8px;text-transform:uppercase}
+#area{color:var(--gold);margin-top:5px}
+#emblem{background:var(--red);width:43px;height:43px;border-radius:12px;display:grid;place-items:center;box-shadow:0 3px 12px #080c1933}
+#emblem svg{width:31px;height:31px;stroke-width:2.4}
+nav,aside,footer,#guide,.tools,#hint,#exit{box-shadow:0 6px 25px #06091140;background:var(--panel);border:1px solid var(--edge);border-radius:14px}
+nav{right:var(--pad);padding:5px;gap:2px;font-size:13px}
+nav button{height:37px;min-width:39px;padding:0 11px;border-radius:9px}
+nav button:last-child{padding:0}
+#open{background:var(--red);color:white}#open:hover{background:#f45438}
+kbd{font:600 10px system-ui;border:1px solid #ffffff46;background:#ffffff0d;display:inline-block;padding:1px 5px;border-radius:4px}
+aside{bottom:calc(var(--pad) + 11px);left:var(--pad);padding:5px;display:flex;align-items:center}
+#mini{flex-flow:column;align-items:stretch;gap:0;font-size:12px;border-radius:10px}
+#mini span{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 4px}
+#mini svg{width:15px;height:15px;color:var(--gold)}
+#map{width:clamp(152px,15vw,224px);aspect-ratio:1.34;border-radius:10px}
+#meter{padding:12px;text-align:center}#speed{font:italic bold 36px system-ui}#gear{display:block;color:var(--gold);font-size:10px}
+footer{bottom:var(--pad);right:var(--pad);display:flex;align-items:center;gap:15px;font-size:11px;padding:10px 14px;border-radius:10px;color:#d7dfe5}
+footer kbd{margin-right:4px;color:white}
+address{left:var(--pad);bottom:8px;font:10px system-ui;text-shadow:1px 1px 3px black}a{color:#cbd4dc;text-decoration:none}a:hover{text-decoration:underline}
+section{display:none;bottom:12px;left:14px;right:14px;justify-content:space-between;pointer-events:none}
+section button{font-size:22px;pointer-events:auto;border-radius:14px;background:#121923db;border:1px solid var(--edge);width:52px;height:54px;touch-action:none}
+section button:active{background:var(--red)}section button:nth-child(3){margin-left:auto;font-size:13px}section button+button{margin-left:6px}
+#guide{top:var(--pad);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 11px;width:320px}
+#guide>span{background:var(--aqua);border-radius:9px;color:#122b30;display:grid;place-items:center;width:46px;height:46px;flex:none}
+#guide svg{width:30px;height:30px;stroke-width:2.4}
+#guide div{min-width:0;flex:1}#guide b,#guide small,#current strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#guide b{font-size:16px}#guide small{color:#c2d1d7;font-size:12px;margin-top:3px}
+#clear{padding:3px;border-radius:6px;color:var(--muted)}#clear svg{width:18px}
+#atlas{position:fixed;inset:0;background:#101820;display:flex;z-index:10}
+#places{background:#111922;display:flex;flex-direction:column;width:clamp(300px,27vw,410px);border-right:1px solid var(--edge);position:relative;z-index:1;box-shadow:10px 0 40px #0002;flex:none}
+#places>div:first-child{padding:26px 22px 16px}
+h1{font:bold italic 33px Georgia;margin:6px 0 20px;letter-spacing:-1px}
+#places .caps{color:var(--gold)}
+#search{display:flex;align-items:center;gap:9px;background:#202b37;border-radius:10px;border:1px solid var(--edge);padding:11px;color:var(--muted)}
+input{font:14px system-ui;background:none;color:white;border:none;outline:none!important;width:100%;min-width:0;user-select:text}
+#search:focus-within{border-color:var(--aqua)}
+#types{display:flex;gap:6px;margin-top:14px}
+#types button{font-size:12px;border-radius:24px;padding:7px 12px;border:1px solid var(--edge);color:#dfebf2}
+#types button.selected{color:#101820;background:var(--ink)}
+#current{margin:0 20px 10px;background:#1b373b;border:1px solid #67f7da66;border-radius:12px;padding:12px;color:var(--aqua)}
+#current button{margin-top:6px;font-size:12px;text-decoration:underline}
+#results{padding:0 22px 9px;font-size:12px;color:var(--muted)}
+#directory{flex:1;overflow:auto;touch-action:pan-y;padding:0 18px;scrollbar-width:thin}
+#directory button{border-top:1px solid #fff1;justify-content:flex-start;gap:12px;text-align:left;width:100%;padding:13px 4px}
+#directory i{border-radius:50%;width:34px;height:34px;flex:none;display:grid;place-items:center;background:#ffffff0b}
+#directory svg{width:17px;height:17px}
+#directory span{flex:1;min-width:0;overflow-wrap:anywhere}
+#directory small{display:block;color:var(--muted);font-size:11px;font-weight:450;margin-top:4px}
+#directory em{font:12px system-ui;color:#bfced7;flex:none}
+#credit{padding:15px 22px;border-top:1px solid var(--edge);font-size:11px}
+#chart{position:relative;flex:1;min-height:0}
+#big{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#exit{position:absolute;right:18px;top:18px;padding:12px 15px;gap:10px}
+.tools{position:absolute;right:18px;bottom:24px;overflow:hidden}
+.tools button{width:44px;height:44px;font-size:23px}.tools button+button{border-top:1px solid var(--edge)}
+#hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:13px;padding:10px 16px;border-radius:32px;pointer-events:none;white-space:nowrap}
+#atlas button:hover,.tools button:hover{filter:brightness(1.3)}
+@media(max-width:1340px){nav button{padding:0 8px}nav button span{display:none}#guide{width:298px}}
+@media(max-width:1020px){footer{display:none}}
+@media(max-width:900px){#guide{top:76px}#hint{left:12px;transform:none}nav kbd{display:none}}
+@media(pointer:coarse),(max-width:760px){section{display:flex}footer{display:none}aside{bottom:76px}#map{width:122px}address{display:none}#mini span{padding:4px;font-size:10px}#speed{font-size:24px}#meter{padding:6px}}
+@media(max-width:700px){
+#guide{width:min(290px,93vw)}
+#atlas{flex-direction:column-reverse}#places{width:100%;height:36%;min-height:160px;border-top:1px solid var(--edge)}
+#places>div:first-child{padding:10px 14px 6px}h1,#places .caps,#types,#results{display:none}#search{padding:7px}input{font-size:16px}
+#directory{padding:0 14px}#directory button{padding:9px 0}#credit{padding:5px 14px;font-size:9px}#current{margin:0 14px 6px;display:flex;justify-content:space-between;gap:8px;padding:8px;font-size:12px}#current button{white-space:nowrap;margin:0}
+#exit{top:10px;right:10px;font-size:12px;padding:9px}#exit kbd{display:none}.tools{right:10px;bottom:12px}.tools button{width:38px;height:38px}#hint{font-size:11px;bottom:12px}
+header strong{font-size:20px}#emblem{display:none}#area{font-size:8px;letter-spacing:.7px}nav{padding:3px;gap:0}nav button{min-width:31px;height:33px;padding:0 5px;font-size:11px;gap:3px}nav svg{width:16px}#guide{top:64px;padding:6px 9px}#guide>span{width:36px;height:36px}#guide b{font-size:14px}
+}
+@media(max-height:540px){#map{width:106px}#guide{top:62px;padding:5px 8px}#guide>span{width:32px;height:32px}#guide b{font-size:13px}#places>div:first-child{padding:12px 16px}h1,#places .caps,#types{display:none}#credit{padding:5px 16px}#hint{font-size:11px}nav,header{top:8px}}
+
+#mirror{position:fixed;top:17px;left:50%;transform:translateX(-50%);width:clamp(225px,22vw,364px);aspect-ratio:3.66;border:6px solid #14171d;box-shadow:0 1px 0 #66717f,0 4px 14px #0006;border-radius:15px;pointer-events:none}
+#mirror:before{content:"";position:absolute;width:16%;top:-28px;left:42%;height:24px;background:#1b1f25}
+#guide{top:auto;bottom:calc(var(--pad) + clamp(152px,15vw,224px)*.75 + 68px);left:var(--pad);transform:none}
+nav button.active{color:var(--gold)}
+#quality span{display:inline}nav button{padding:0 9px}
+#types button{padding:7px 8px}
+#types{flex-wrap:wrap}
+#area{color:white;text-shadow:1px 1px 4px #0a1022}
+#emblem{background:#f24c32}
+#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:#121c29;color:var(--gold);font:italic bold 28px Georgia}
+#loading small{font:13px system-ui;display:block;color:#cad6e0;margin-top:12px}
+@media(max-width:1640px){nav button span{display:none}}
+@media(max-width:1100px){#quality span{display:none}}
+@media(max-width:900px){#mirror{top:67px;width:174px}#mirror:before{display:none}#guide{width:262px}}
+@media(max-width:760px),(pointer:coarse){#guide{bottom:212px;width:225px;gap:5px}#guide b{font-size:13px}#guide small{font-size:10px}#guide>span{width:27px;height:33px}}
+@media(max-height:585px){#guide{left:auto;right:12px;bottom:78px}#mirror{width:160px}}
+@media(max-width:365px){header strong{font-size:16px}#area{font-size:7px}nav button{padding:0 3px;min-width:27px}}
+@media(min-width:701px){#places{width:clamp(356px,29vw,420px)}}
+@media(min-width:701px) and (max-width:890px){#hint{white-space:normal;max-width:210px}}
+@media(max-width:700px) and (min-height:630px){#types{display:flex;margin-top:6px;gap:4px}#types button{font-size:11px;padding:5px 7px}}
+@media(max-width:700px){nav button{padding:0 4px;min-width:29px}#mirror{top:64px;width:156px}#hint{font-size:10px}}
+#walkTip{position:fixed;z-index:12;bottom:72px;left:50%;transform:translateX(-50%);padding:10px 17px;border-radius:12px;border:1px solid #fff5;background:#101923e8;color:#fff;font-weight:650;text-align:center;pointer-events:none;white-space:nowrap}
+#walkTip kbd{color:#78f7d9}
+#enterCar{background:#f05d43;color:white;border-radius:10px;padding:0 13px;height:37px}
+body.walking #meter,body.walking #mirror{display:none!important}
+@media(max-width:700px){#walkTip{bottom:180px;font-size:11px;padding:8px;max-width:96%;white-space:normal}#enterCar{padding:0 7px}}
+:root{--red:#ce483c;--panel:#0d1621ed;--edge:#ffffff32;--aqua:#84efe1}
+header strong{font:600 24px/1.05 system-ui;letter-spacing:-1px}
+#emblem{background:#17202be8;border:1px solid #ffffff50;border-radius:50%;box-shadow:0 4px 14px #0003}
+#emblem svg{stroke:#ffcf9f;width:26px}
+#area{font-size:10px;letter-spacing:1.35px}
+nav{padding:4px;gap:1px;border-radius:12px}
+nav #enterCar{background:transparent;color:#fff;font-size:12px}
+nav #enterCar:hover{background:#ffffff1c}
+#open{background:#f5e6cc;color:#282522}#open:hover{background:#fff2da}
+nav button{height:34px}
+#mirror{width:clamp(175px,19vw,320px);border-radius:12px;border-color:#12151a}
+aside{padding:3px;background:#101722dd;border-radius:13px}
+#map{width:clamp(130px,12.8vw,200px)}
+#mini span{display:none}
+#guide{bottom:calc(var(--pad) + clamp(130px,12.8vw,200px)*.75 + 28px)}
+body:not(.walking) #walkTip{display:none}
+#walkTip{font-weight:500;font-size:12px;bottom:30px;white-space:normal}
+footer{bottom:64px;flex-direction:column;align-items:flex-start;gap:10px;font-size:13px;z-index:5}
+footer:not(.shown){display:none}
+#keys{position:fixed;bottom:18px;right:var(--pad);gap:6px;background:var(--panel);border:1px solid var(--edge);font-size:12px;padding:8px 12px;border-radius:9px}
+#radio{padding:22px;color:#edf6f6;border:1px solid #455462;border-radius:20px;background:linear-gradient(145deg,#20313d,#101721 70%);width:min(385px,94vw);box-shadow:0 26px 90px #0008;max-height:94vh}
+#radio::backdrop{background:#040a115e;backdrop-filter:blur(3px)}
+#radio .bar,#radio .choices{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#radio .bar{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--aqua)}
+#radio #station{display:block;font-size:23px;letter-spacing:-.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:12px 0 18px}
+#radio button,#radio label{background:#ffffff0d;border:1px solid #ffffff26;padding:10px;border-radius:10px;font-size:13px;cursor:pointer}
+#radio button:hover,#radio label:hover{background:#ffffff24}
+#radio #radioPower{background:#87ead9;color:#071e20;flex:1}
+#radio #closeRadio{border:none;font-size:24px;padding:0 8px}
+#radio .volume{display:flex;gap:14px;align-items:center;margin:19px 0;color:#c7d4de;font-size:13px}
+#volume{flex:1;accent-color:#87ead9}
+#radio .sources{display:flex;gap:10px}
+#radio .sources>*{flex:1;text-align:center}
+@media(max-width:1100px){#mirror{top:64px;width:165px}footer.shown{display:flex}}
+@media(pointer:coarse),(max-width:760px){#keys{display:none}#map{width:96px}#guide{bottom:164px;width:216px}#walkTip{bottom:82px}header strong{font-size:18px}}
+@media(max-width:600px){header{display:none}nav{left:10px;right:10px;justify-content:space-around}#mirror{top:65px;width:125px}aside{bottom:76px;left:8px}#map{width:74px}nav #enterCar{padding:0 5px}}
+header{padding:6px 12px 6px 6px;background:linear-gradient(100deg,#101822ed,#111927ce);border:1px solid #ffffff29;border-radius:13px;gap:9px}
+header strong{font-size:20px}
+#emblem{border:0;background:none;width:31px;height:32px}
+#area{font-size:9px;margin-top:4px;color:#b5dbdb}
+@media(max-width:900px){header{padding-left:9px}header strong{font-size:16px}}
+@media(max-width:1100px) and (orientation:landscape){aside{bottom:16px}#map{width:90px}}
+@media(pointer:coarse) and (orientation:landscape){aside{bottom:74px}#map{width:76px}}
+
+#pocket{margin:auto max(3vw,12px) auto auto;overflow:hidden;width:min(354px,94vw);height:min(568px,92dvh);max-height:none;max-width:none;padding:0;background:#f5f2e9;color:#172c31;border:5px solid #132028;border-radius:30px;box-shadow:0 14px 56px #06151c77;font:14px system-ui,sans-serif}
+#pocket[open]{display:flex;flex-direction:column;animation:lift .18s ease-out}
+@keyframes lift{from{transform:translateY(22px);opacity:.5}}
+#pocket::backdrop{background:#08172042}
+#pocket .top,#dock{display:flex;align-items:center;justify-content:space-between;background:#15363c;color:#f3f5ed;padding:8px 16px;gap:10px;font-size:11px;letter-spacing:1px}
+#pocket .top b{color:#b7f1dc}#localTime{margin-left:auto}#dismiss{font-size:24px;width:30px;border-radius:50%}
+#pages{padding:18px;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#pages h2{font-size:25px;font-weight:680;letter-spacing:-1px;line-height:1.15;margin:0 0 9px}
+#pages p{font-size:13px;line-height:1.5;margin:0 0 14px;color:#496166}
+#pages .row{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#fffdf9;border:1px solid #142e3518;margin:6px 0;padding:12px;border-radius:13px;gap:8px;font-size:14px}
+#pages .row small{color:#527472;font-size:12px;font-weight:500;text-align:right}
+#pages button.row:hover{border-color:#25837e;background:#eefcf7}
+#pages .quote{background:#deebe4;border-radius:15px 15px 15px 2px;padding:13px;color:#123c3d}
+#dock{gap:1px;padding:7px 6px 10px}
+#dock button{border-radius:12px;font-size:12px;padding:11px 0;flex:1}
+#dock .selected{background:#c3f3df;color:#0c393a}
+#phoneKey{display:none;color:#88efdb}body.walking #phoneKey{display:flex}
+#walkTip{pointer-events:auto;cursor:pointer;max-width:60vw;z-index:7}
+@media(max-width:660px){body.walking header{display:none}#pocket{margin:auto}#walkTip{bottom:108px;max-width:84vw}body.walking nav{max-width:98vw}}
+
+</style><style>
+#spoken,#funds37,#strike37,#sales{font:500 15px/1.4 system-ui,sans-serif;color:#fff;background:#102026ed;border:1px solid #ffffff35;box-shadow:0 6px 20px #0003;border-radius:14px}
+#spoken,#funds37,#strike37,#pulse37{position:fixed;z-index:13}
+#spoken{bottom:94px;left:50%;transform:translateX(-50%);text-align:center;max-width:76vw;padding:10px 19px;pointer-events:none}
+#speakerName{color:#96efda;font-size:12px;display:block;letter-spacing:.05em}
+#funds37{top:80px;right:18px;padding:6px 13px;font-size:14px;pointer-events:none;font-variant-numeric:tabular-nums}
+#hp37{color:#ffb6a6;margin-right:14px}
+#strike37{right:22px;bottom:92px;padding:10px 16px;cursor:pointer;pointer-events:auto}
+#pulse37{inset:0;opacity:0;pointer-events:none;box-shadow:inset 0 0 16vh #b42017}
+#sales{position:fixed;inset:auto 0 5vh;margin:auto;padding:16px;width:min(560px,93vw);max-height:46vh;overflow:auto;pointer-events:auto;background:#10242bf5}
+#sales::backdrop{background:linear-gradient(transparent 40%,#0005)}
+#sales h2{margin:0 38px 0 0;font-size:19px;color:#a6f1dc}#sales p{font-size:13px;margin:3px 0 10px;color:#c6d5dc}#sales .quote{font-size:16px;color:white;margin:10px 0 15px}
+#sales button{border:0;background:#ffffff10;cursor:pointer;color:white;padding:10px;border-radius:8px;font:inherit}
+#sales .row{display:flex;justify-content:space-between;width:100%;margin:4px 0;text-align:left;font-size:14px}
+#sales small{color:#a6f1dc}#sales button:hover,#strike37:hover{background:#24575a}
+#leave37{position:absolute;right:12px;top:10px}
+#spoken[hidden],#strike37[hidden],body:has(#sales[open]) #walkTip,body:has(#sales[open]) #strike37{display:none}
+@media(max-width:760px){#spoken{bottom:172px;font-size:13px;width:max-content}#strike37{bottom:54px;font-size:12px}#funds37{top:68px}}
+</style><style>
+#map{width:clamp(179px,18vw,285px)}
+#spoken{background:none;border:none;box-shadow:none;bottom:17vh;font:650 clamp(17px,1.65vw,25px)/1.25 system-ui,sans-serif;text-shadow:0 2px 6px black,0 0 3px #000;-webkit-text-stroke:3px #0c1118;paint-order:stroke fill;padding:0;width:max-content;max-width:54vw}
+#speakerName{display:none}
+body:has(#atlas:not([hidden])) :is(#spoken,#funds37,#strike37),body.underground :is(#funds37,#strike37,#view,#enterCar,#guide,#spoken,aside){display:none!important}
+@media(max-width:1100px){#map{width:clamp(140px,15.8vw,174px)}}
+@media(max-width:760px){#map{width:128px}#spoken{bottom:clamp(160px,31vh,205px);max-width:72vw}#walkTip{max-width:53vw}}
+@media(max-height:540px){#map{width:110px}#spoken{top:25%;bottom:auto}#walkTip{max-width:48vw}}
+</style><style>
+aside{overflow:visible}
+aside #guide{position:absolute;bottom:calc(100% + 6px);top:auto;left:-1px;right:auto;transform:none;width:clamp(222px,19vw,290px);max-width:90vw;padding:7px 9px;gap:8px}
+aside #guide[hidden]{display:none}
+aside #guide>div{flex:1}
+aside #guide>span{width:32px;height:32px}
+aside #guide svg{width:22px;height:22px}
+aside #guide b{white-space:normal;line-height:1.14;font-size:14px}
+aside #guide small{font-size:11px}
+nav{overflow:visible}
+nav #funds37{position:absolute;top:calc(100% + 11px);right:-1px;white-space:nowrap;border-radius:10px;font-size:14px;line-height:1.2;padding:7px 12px}
+@media(max-width:600px){nav #funds37{font-size:12px;padding:6px 8px}nav #hp37:not([hidden]){display:block;text-align:right;margin:0 0 3px}}
+@media(max-width:360px){body:not(.walking) nav #funds37{top:calc(100% + 65px)}}
+@media(max-height:480px){aside #guide{padding:5px;gap:5px;width:195px}}
+</style></head><body>
+<output hidden id="perf" style="position:fixed;right:16px;top:108px;background:#07131ef2;padding:12px;white-space:pre;font:12px monospace;border-radius:8px;pointer-events:none"></output><header><div id="emblem"><svg viewBox="0 0 28 28"><path d="M3 23 12 5M25 23 16 5M14 22v-5m0-5v-2"/></svg></div><div><strong>Ginza Drive</strong><small id="area"></small></div></header>
+<nav><button id="open" title="Open map (M)"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Map <kbd>M</kbd></button>
+<button id="phoneKey" title="Phone (P)" aria-label="Phone"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span>Phone</span></button>
+<button id="enterCar" title="Exit or enter the car (E)" aria-label="Exit or enter car">Exit <kbd>E</kbd></button><button id="view" title="Switch camera (C)"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg><span>Chase</span></button>
+<button id="time" title="Switch lighting"><svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg><span>Night</span></button>
+<button id="sound" title="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 10l5 5m0-5-5 5"/></svg><span>Sound off</span></button>
+<button id="quality" title="Graphics · Laptop (Q)" aria-label="Change graphics quality"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M8 4v6m8 4v6"/></svg><span>Laptop</span></button><button id="reset" title="Reset car (R)" aria-label="Reset car"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/></svg></button><div id="funds37"><span id="hp37" hidden></span><b id="wallet"></b></div></nav>
+<aside><button id="mini" title="Open map (M)"><canvas id="map" width="400" height="300"></canvas><span>Open map <svg viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6 6M4 20l6-6"/></svg></span></button><div id="meter" hidden><b id="speed">0</b> km/h<small id="gear"></small></div>
+<div id="guide" hidden><span id="turn"></span><div><b id="action"></b><small id="distance"></small></div><button aria-label="End guidance" id="clear"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div></aside>
+<button id="keys" aria-expanded="false">Controls</button>
+<div id="pulse37"></div>
+<div id="spoken" hidden role="status"><b id="speakerName"></b><span id="speechText"></span></div>
+<button id="strike37" hidden>Punch　Space</button>
+<dialog id="sales" aria-label="At the counter"><button id="leave37" aria-label="Leave">✕</button><div id="answers"></div></dialog>
+<dialog id="pocket" aria-label="Ginza phone">
+<div class="top"><b>銀座　 /　 GINZA</b><time id="localTime"></time><button id="dismiss" aria-label="Close phone">×</button></div>
+<div id="pages"></div>
+<div id="dock"><button id="explore">Nearby</button><button id="phoneMap">Map</button><button id="contacts">People</button><button id="receipts">Bag</button></div>
+</dialog>
+
+<dialog id="radio" aria-label="Ginza FM">
+ <div class="bar"><span>GINZA FM　/　東京</span><button id="closeRadio" aria-label="Close radio">×</button></div>
+ <strong id="station" aria-live="polite"></strong>
+ <div class="choices"><button id="previous">Previous</button><button id="radioPower">Play</button><button id="radioNext">Next</button></div>
+ <div class="volume">Volume <input id="volume" aria-label="Radio volume" type="range" min="0" max="1" step=".01" value=".55"></div>
+ <div class="sources"><button id="fmSource">Pop radio</button><button id="loadSource">Load music</button></div>
+ <input id="radioFile" hidden type="file" accept="audio/*" multiple>
+</dialog>
+
+<div id="walkTip" role="status" aria-live="polite">Stop the car, then press <kbd>E</kbd> to get out</div><footer><span><kbd>WASD</kbd> Drive / Walk</span><span><kbd>E</kbd> Exit / Enter</span><span><kbd>Space</kbd> Brake / Punch combo</span><span><kbd>S</kbd> Reverse</span><span><kbd>R</kbd> Reset</span><span><kbd>C</kbd> Camera</span><span>Drag to look</span><span>L · Lights　 F3 · Performance</span><span>P · Phone　 F · Interact / Loot　 V · Fullscreen</span><label>Look speed <input type="range" min="2" max="9" value="5" id="sens" style="width:92px"></label>
+<span>Z / X · Left / right indicator　 B · Hazards</span>
+</footer>
+<section><button data-k="a">←</button><button data-k="d">→</button><button data-k=" ">Brake</button><button data-k="s">↓</button><button data-k="w">↑</button></section>
+<address><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> &nbsp; <a href="#credits" onclick="event.preventDefault();document.getElementById('notices').showModal()">Credits</a></address>
+<div id="atlas" hidden role="dialog" aria-modal="true" aria-label="Ginza street map">
+<div id="places"><div><div class="caps">Tokyo &nbsp; / &nbsp; 銀座</div><h1>Ginza map</h1>
+<label id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search shops and stations" aria-label="Search shops and stations"></label>
+<div id="types"><button class="selected">All</button><button>Rail</button><button>Landmarks</button><button>Shops</button><button>Food</button><button>Hotels</button></div></div>
+<div id="current" hidden><strong id="target"></strong><button id="end">End guidance</button></div><div id="results"></div><div id="directory"></div>
+<div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> &nbsp; / &nbsp; <a href="#credits" onclick="event.preventDefault();document.getElementById('notices').showModal()">Credits</a></div></div>
+<div id="chart"><canvas id="big" aria-label="Select a destination. Drag to pan and scroll to zoom."></canvas><button id="exit">Back to drive <kbd>Esc</kbd></button>
+<div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="locate" title="Center on car" aria-label="Center on car"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></div>
+<div id="hint">Select a destination to start GPS</div></div></div>
+
+<div id="mirror" aria-label="Live rearview mirror"></div>
+<div id="loading"><div>Ginza Drive<small id="status">Loading Ginza · 銀座</small></div></div>
+<dialog id="notices" style="max-width:90vw;max-height:85vh;background:#121922;color:white;border-radius:16px"><form method="dialog"><button style="padding:10px">Close credits ×</button></form><pre style="white-space:pre-wrap;user-select:text">GINZA DRIVE 3.5   /   MAP AND ASSET CREDITS
+
+Japanese speech synthesized and pitch-adjusted with Open JTalk, HTS Voice “Mei” by MMDAgent Project Team, © 2009–2013 Nagoya Institute of Technology, Department of Computer Science, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/.
+Map data © OpenStreetMap contributors, under the Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Tokyo extract supplied by BBBike from OpenStreetMap
+https://download.bbbike.org/osm/bbbike/Tokyo/
+This game also uses the OSM-derived streets and outlines in the supplied
+Ginza.html. The transformed street, building, business and directed lane
+databases are available under ODbL 1.0 inline in this file (district and lanes).
+They use local metres with decreasing z up Chuo-dori. Shop rows retain
+OSM element identifiers. These maps are for gameplay, not real navigation.
+
+Game foundation and cockpit adapted from the user&#x27;s supplied Ginza.html
+and prior Ginza Drive revision. The display windows, signs, tower, street
+furniture, people, vehicles, HUD, skies and audio are drawn, modeled or
+synthesized for the game. Mapped business names identify places only.
+No licensed photos, third-party vehicle models or game art are required.
+Signs use system fonts. Baked artwork uses system sans, serif and Noto CJK
+glyphs. No font binaries are distributed.
+
+Three.js r160 (supplied runtime)
+https://threejs.org/
+MIT License
+
+Copyright (c) 2010-2023 Three.js Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></dialog><script defer src="./vendor/three-bundled.js"></script>
+
+<script defer src="./src/core/spatial-index.js"></script>
+<script defer src="./src/world/lane-network.js"></script>
+<script defer src="./src/world/district.js"></script>
+<script defer src="./src/world/pavement-data.js"></script>
+<script defer src="./src/world/wako.js"></script><script defer src="./src/world/shops.js"></script><script defer src="./src/game.js"></script>
+</body></html>
