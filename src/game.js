@@ -5758,7 +5758,7 @@ vec3 skyColor(vec3 d){
       thumb.style.transform='translate('+x*R/len+'px,'+y*R/len+'px)';
     }
     pad.onpointerdown=e=>{
-      if(pointer!==null||carTransition||ui.open||settingsDialog.open||counter.open||radio.open)return;
+      if(e.pointerType!=='touch'||pointer!==null||carTransition||ui.open||settingsDialog.open||counter.open||radio.open)return;
       e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);wasDriving=!onFoot;move(e);
     };
     pad.onpointermove=move;
@@ -5768,6 +5768,21 @@ vec3 skyColor(vec3 d){
     };
     function setInput(){clear();document.body.classList.toggle('touch60',mode.matches)}
     mode.addEventListener('change',setInput);setInput();
+    // The coarse-pointer layout is independent of the last input used.
+    function hideStick(){
+      if(pad.classList.contains('touchActive')){
+        pad.classList.remove('touchActive');
+        clear();
+      }
+    }
+    window.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch')pad.classList.add('touchActive');
+      else hideStick();
+    },true);
+    window.addEventListener('pointermove',e=>{
+      if(e.pointerType==='mouse'&&(e.movementX||e.movementY))hideStick();
+    },true);
+    window.addEventListener('keydown',hideStick,true);
     window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
     for(const dialog of [radio,settingsDialog,counter])new MutationObserver(clear).observe(dialog,{attributes:true,attributeFilter:['open']});
     return state;
