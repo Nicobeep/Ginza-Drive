@@ -4239,7 +4239,7 @@ vec3 skyColor(vec3 d){
   let lastLookX=0,lastLookY=0;
   renderer.domElement.onpointerdown = (e) => {
     if(settingsDialog.open)return;
-    if(e.pointerType==='touch'&&drag)return;
+    if(e.pointerType==='touch'&&(drag||e.clientX<innerWidth/2))return;
     drag = true;dragPointer=e.pointerId;
     lastLookX=e.clientX;lastLookY=e.clientY;
     renderer.domElement.setPointerCapture(e.pointerId);
@@ -5165,20 +5165,22 @@ vec3 skyColor(vec3 d){
       mix?.update(sim,rpm);
     }
     // Native dialog blocks gameplay input and keeps keyboard focus in the menu.
-    const tabs=[$('settingsTab'),$('creditsTab')],panels=[$('settingsPanel'),$('creditsPanel')];
+    const tabs=[$('settingsTab'),$('tutorialTab'),$('creditsTab')],panels=[$('settingsPanel'),$('tutorialPanel'),$('creditsPanel')];
     function selectSettingsTab(index,focus=false){
       tabs.forEach((tab,i)=>{
         tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;
         panels[i].hidden=i!==index;
       });
-      $('settingsReset').hidden=index===1;
+      $('settingsReset').hidden=index!==0;
       if(focus)tabs[index].focus();
     }
     tabs.forEach((tab,index)=>{
       tab.onclick=()=>selectSettingsTab(index);
       tab.onkeydown=e=>{
         if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
-          e.preventDefault();selectSettingsTab(e.key==='Home'?0:e.key==='End'?1:1-index,true);
+          e.preventDefault();
+          const next=(index+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;
+          selectSettingsTab(e.key==='Home'?0:e.key==='End'?tabs.length-1:next,true);
         }
       };
     });
@@ -5202,7 +5204,7 @@ vec3 skyColor(vec3 d){
       settingsDialog.showModal();tabs[index].focus();
     }
     $('gameLogo').onclick=()=>openSettings(0);
-    document.querySelectorAll('.creditsLink').forEach(a=>a.onclick=e=>{e.preventDefault();openSettings(1)});
+    document.querySelectorAll('.creditsLink').forEach(a=>a.onclick=e=>{e.preventDefault();openSettings(2)});
     $('settingsClose').onclick=$('settingsResume').onclick=()=>settingsDialog.close();
     settingsDialog.onclose=()=>{
       keys.clear();releaseMenuLook();mix?.mute(openMap);resumeSettingsFrame();
@@ -5749,6 +5751,18 @@ vec3 skyColor(vec3 d){
     const state={x:0,y:0,brake:false,clear};
     const canvas=renderer.domElement;
     let pointer=null,originX=0,originY=0,wasDriving=false;
+    let left=0,top=0,scaleX=1,scaleY=1,travel=14;
+    function place(x,y){
+      const dx=x-originX,dy=y-originY;
+      const fraction=travel/Math.max(travel,Math.hypot(dx,dy));
+      const u=dx*fraction,v=dy*fraction;
+      // Slide the ring on long drags. The dot always stays at the contact.
+      originX=x-u;originY=y-v;
+      pad.style.transform='translate3d('+(originX-left)/scaleX+'px,'+(originY-top)/scaleY+'px,0)';
+      thumb.style.transform='translate3d('+u/scaleX+'px,'+v/scaleY+'px,0)';
+      state.x=dead(u/travel);state.y=dead(v/travel);
+      if(state.y<-.1)state.brake=false;
+    }
     function clear(){
       const id=pointer;
       pointer=null;
@@ -5762,31 +5776,33 @@ vec3 skyColor(vec3 d){
       clear();
       state.brake=wasDriving&&!onFoot;
     }
-    // First world touch anchors the stick. Additional fingers can look around.
+    // Decide by starting half once. Crossing the middle never hands off control.
+    // Camera and radio handlers still receive events for their own pointers.
     canvas.addEventListener('pointerdown',e=>{
-      if(e.pointerType!=='touch'||pointer!==null||carTransition||ui.open||
-         settingsDialog.open||counter.open||radio.open||hitsRadio(e))return;
-      e.preventDefault();e.stopImmediatePropagation();
+      if(e.pointerType!=='touch'||e.clientX>=innerWidth/2||pointer!==null||carTransition||ui.open||
+         settingsDialog.open||counter.open||radio.open)return;
+      e.preventDefault();
       pointer=e.pointerId;wasDriving=!onFoot;
       originX=e.clientX;originY=e.clientY;
-      pad.style.left=originX+'px';pad.style.top=originY+'px';
+      pad.style.transform='none';
       pad.classList.add('touchActive');
+      // Measure once per touch in client pixels, independent of WebGL resolution.
+      const ring=pad.getBoundingClientRect(),dot=thumb.getBoundingClientRect();
+      left=dot.left+dot.width/2;top=dot.top+dot.height/2;
+      scaleX=ring.width/pad.offsetWidth||1;scaleY=ring.height/pad.offsetHeight||1;
+      travel=Math.max(1,(ring.width-dot.width)/2-scaleX);
+      place(originX,originY);
       canvas.setPointerCapture(pointer);
     },true);
     const dead=n=>Math.sign(n)*Math.max(0,(Math.abs(n)-.12)/.88);
     canvas.addEventListener('pointermove',e=>{
       if(pointer!==e.pointerId)return;
-      e.stopImmediatePropagation();
-      const x=(e.clientX-originX)/26,y=(e.clientY-originY)/26;
-      const len=Math.max(1,Math.hypot(x,y));
-      state.x=dead(x/len);state.y=dead(y/len);
-      if(state.y<-.1)state.brake=false;
-      thumb.style.transform='translate('+x*25/len+'px,'+y*25/len+'px)';
+      place(e.clientX,e.clientY);
     },true);
     for(const type of ['pointerup','pointercancel','lostpointercapture']){
       canvas.addEventListener(type,e=>{
         if(pointer!==e.pointerId)return;
-        e.stopImmediatePropagation();finish();
+        finish();
       },true);
     }
     function setInput(){finish();document.body.classList.toggle('touch60',mode.matches)}
@@ -6564,15 +6580,16 @@ vec3 skyColor(vec3 d){
   fitReceiver();window.addEventListener('resize',fitReceiver);
   let contact=null;
   screen.addEventListener('pointerdown',e=>{
-    contact=e.button===0&&hitsRadio(e)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+    if(!contact&&e.button===0&&hitsRadio(e))contact={id:e.pointerId,x:e.clientX,y:e.clientY};
   });
   screen.addEventListener('pointermove',e=>{
-    if(contact&&Math.hypot(e.clientX-contact.x,e.clientY-contact.y)>7)contact=null;
-    if(!drag)screen.style.cursor=hitsRadio(e)?'pointer':'grab';
+    if(contact?.id===e.pointerId&&Math.hypot(e.clientX-contact.x,e.clientY-contact.y)>7)contact=null;
+    if(e.pointerType!=='touch'&&!drag)screen.style.cursor=hitsRadio(e)?'pointer':'grab';
   });
-  screen.addEventListener('pointercancel',()=>contact=null);
+  screen.addEventListener('pointercancel',e=>{if(contact?.id===e.pointerId)contact=null});
   screen.addEventListener('pointerup',e=>{
-    if(contact?.id===e.pointerId&&hitsRadio(e)){
+    if(contact?.id!==e.pointerId)return;
+    if(hitsRadio(e)){
       game.keys.clear();drag=false;refreshRadio();radio.showModal();
     }
     contact=null;

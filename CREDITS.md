@@ -1,4 +1,4 @@
-Ginza Drive 6.0.2 · Nicobeep (Nicole Cheng)
+Ginza Drive 6.0.3 · Nicobeep (Nicole Cheng)
 https://github.com/Nicobeep/Ginza-Drive
 
 All original source notices follow. The five Otomusu tracks are subject to their music usage terms, not an open-source software license.
