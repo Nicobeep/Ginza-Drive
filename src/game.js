@@ -7,7 +7,7 @@
   var renderer = new T.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
   document.body.prepend(renderer.domElement);
   var high = false;
-  const profiles=['Laptop','Balanced','Ultra'];
+  const profiles=['Laptop','Balanced','Ultra'],defaultQuality=profiles.length-1;
   const settingsDialog=$('settingsDialog');
   const menuPrefs=(()=>{
     const defaults={volume:.55,sensitivity:5};
@@ -23,9 +23,9 @@
   const appearance = (() => {
     try {
       const a=JSON.parse(localStorage.getItem('ginza.display.v1'));
-      return { quality: Number.isInteger(a?.quality)&&a.quality>=0&&a.quality<=2?a.quality:0,
+      return { quality: Number.isInteger(a?.quality)&&a.quality>=0&&a.quality<=2?a.quality:defaultQuality,
                night: a?.night===true };
-    } catch { return { quality:0,night:false }; }
+    } catch { return { quality:defaultQuality,night:false }; }
   })();
   let profile=appearance.quality,adaptive=1,fastRuns=0;
   function saveAppearance() {
@@ -5222,7 +5222,7 @@ vec3 skyColor(vec3 d){
     $('settingsVolume').oninput=e=>setMenuVolume(Number(e.target.value)/100);
     $('settingsSensitivity').oninput=e=>setLookSensitivity(e.target.value);
     $('settingsReset').onclick=()=>{
-      setQuality(0);setNight(false);setMenuVolume(.55);setLookSensitivity(5);updatePausedView();
+      setQuality(defaultQuality);setNight(false);setMenuVolume(.55);setLookSensitivity(5);updatePausedView();
     };
     return { tick, choose, cancel, toggleAtlas, get open() {
       return openMap;
@@ -5751,14 +5751,11 @@ vec3 skyColor(vec3 d){
     const state={x:0,y:0,brake:false,clear};
     const canvas=renderer.domElement;
     let pointer=null,originX=0,originY=0,wasDriving=false;
-    let left=0,top=0,scaleX=1,scaleY=1,travel=14;
+    let scaleX=1,scaleY=1,travel=25;
     function place(x,y){
       const dx=x-originX,dy=y-originY;
       const fraction=travel/Math.max(travel,Math.hypot(dx,dy));
       const u=dx*fraction,v=dy*fraction;
-      // Slide the ring on long drags. The dot always stays at the contact.
-      originX=x-u;originY=y-v;
-      pad.style.transform='translate3d('+(originX-left)/scaleX+'px,'+(originY-top)/scaleY+'px,0)';
       thumb.style.transform='translate3d('+u/scaleX+'px,'+v/scaleY+'px,0)';
       state.x=dead(u/travel);state.y=dead(v/travel);
       if(state.y<-.1)state.brake=false;
@@ -5788,9 +5785,11 @@ vec3 skyColor(vec3 d){
       pad.classList.add('touchActive');
       // Measure once per touch in client pixels, independent of WebGL resolution.
       const ring=pad.getBoundingClientRect(),dot=thumb.getBoundingClientRect();
-      left=dot.left+dot.width/2;top=dot.top+dot.height/2;
+      const left=ring.left+ring.width/2,top=ring.top+ring.height/2;
       scaleX=ring.width/pad.offsetWidth||1;scaleY=ring.height/pad.offsetHeight||1;
       travel=Math.max(1,(ring.width-dot.width)/2-scaleX);
+      // Keep the base at first contact. Only the thumb moves, capped at the rim.
+      pad.style.transform='translate3d('+(originX-left)/scaleX+'px,'+(originY-top)/scaleY+'px,0)';
       place(originX,originY);
       canvas.setPointerCapture(pointer);
     },true);
