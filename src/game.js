@@ -4236,16 +4236,21 @@ vec3 skyColor(vec3 d){
     $("meter").hidden = cockpit;
     $("mirror").hidden = !cockpit;
   }
+  let lastLookX=0,lastLookY=0;
   renderer.domElement.onpointerdown = (e) => {
     if(settingsDialog.open)return;
+    if(e.pointerType==='touch'&&drag)return;
     drag = true;dragPointer=e.pointerId;
+    lastLookX=e.clientX;lastLookY=e.clientY;
     renderer.domElement.setPointerCapture(e.pointerId);
   };
   renderer.domElement.onpointermove = (e) => {
-    if (!drag) return;
-    const dx=e.movementX * VIEW_SENSITIVITY;
+    if (!drag||dragPointer!==e.pointerId) return;
+    const finger=e.pointerType==='touch';
+    const dx=(finger?e.clientX-lastLookX:e.movementX)*VIEW_SENSITIVITY;
     // Positive pitch always looks up. Orbit cameras sit below their target when looking up.
-    const dy=-e.movementY * VIEW_SENSITIVITY;
+    const dy=-(finger?e.clientY-lastLookY:e.movementY)*VIEW_SENSITIVITY;
+    lastLookX=e.clientX;lastLookY=e.clientY;
     if(onFoot){
       footCameraYaw+=dx; // Unrestricted 360-degree rotation and beyond.
       footPitch=clamp(footPitch+dy,-HALF_SWEEP,HALF_SWEEP);
@@ -4254,7 +4259,7 @@ vec3 skyColor(vec3 d){
       carPitch=clamp(carPitch+dy,-HALF_SWEEP,HALF_SWEEP);
     }
   };
-  renderer.domElement.onlostpointercapture = () => {drag=false;dragPointer=null};
+  renderer.domElement.onlostpointercapture = e => {if(dragPointer===e.pointerId){drag=false;dragPointer=null}};
   function render(p, t, dt2, now) {
     const desired=(cockpit&&!onFoot?68:62)/Math.sqrt(Math.min(1,cam.aspect));
     if(cam.fov!==Math.min(desired,109)){cam.fov=Math.min(desired,109);cam.updateProjectionMatrix()}
@@ -5742,49 +5747,54 @@ vec3 skyColor(vec3 d){
   function stick60(){
     const pad=$('pad60'),thumb=$('stick60'),mode=matchMedia('(pointer: coarse) and (hover: none)');
     const state={x:0,y:0,brake:false,clear};
-    let pointer=null,wasDriving=false;
+    const canvas=renderer.domElement;
+    let pointer=null,originX=0,originY=0,wasDriving=false;
     function clear(){
-      const id=pointer;pointer=null;
-      if(id!==null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id);
-      state.x=state.y=0;state.brake=false;thumb.style.transform='';
+      const id=pointer;
+      pointer=null;
+      pad.classList.remove('touchActive');
+      thumb.style.transform='';
+      state.x=state.y=0;state.brake=false;
+      if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
     }
-    function move(e){
+    function finish(){
+      if(pointer===null)return;
+      clear();
+      state.brake=wasDriving&&!onFoot;
+    }
+    // First world touch anchors the stick. Additional fingers can look around.
+    canvas.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='touch'||pointer!==null||carTransition||ui.open||
+         settingsDialog.open||counter.open||radio.open||hitsRadio(e))return;
+      e.preventDefault();e.stopImmediatePropagation();
+      pointer=e.pointerId;wasDriving=!onFoot;
+      originX=e.clientX;originY=e.clientY;
+      pad.style.left=originX+'px';pad.style.top=originY+'px';
+      pad.classList.add('touchActive');
+      canvas.setPointerCapture(pointer);
+    },true);
+    const dead=n=>Math.sign(n)*Math.max(0,(Math.abs(n)-.12)/.88);
+    canvas.addEventListener('pointermove',e=>{
       if(pointer!==e.pointerId)return;
-      const r=pad.getBoundingClientRect(),R=r.width*.29;
-      const x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;
-      const len=Math.max(1,Math.hypot(x,y)),dead=n=>Math.sign(n)*Math.max(0,(Math.abs(n)-.12)/.88);
+      e.stopImmediatePropagation();
+      const x=(e.clientX-originX)/26,y=(e.clientY-originY)/26;
+      const len=Math.max(1,Math.hypot(x,y));
       state.x=dead(x/len);state.y=dead(y/len);
       if(state.y<-.1)state.brake=false;
-      thumb.style.transform='translate('+x*R/len+'px,'+y*R/len+'px)';
+      thumb.style.transform='translate('+x*25/len+'px,'+y*25/len+'px)';
+    },true);
+    for(const type of ['pointerup','pointercancel','lostpointercapture']){
+      canvas.addEventListener(type,e=>{
+        if(pointer!==e.pointerId)return;
+        e.stopImmediatePropagation();finish();
+      },true);
     }
-    pad.onpointerdown=e=>{
-      if(e.pointerType!=='touch'||pointer!==null||carTransition||ui.open||settingsDialog.open||counter.open||radio.open)return;
-      e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);wasDriving=!onFoot;move(e);
-    };
-    pad.onpointermove=move;
-    pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
-      if(pointer!==e.pointerId)return;
-      clear();state.brake=wasDriving&&!onFoot;
-    };
-    function setInput(){clear();document.body.classList.toggle('touch60',mode.matches)}
+    function setInput(){finish();document.body.classList.toggle('touch60',mode.matches)}
     mode.addEventListener('change',setInput);setInput();
-    // The coarse-pointer layout is independent of the last input used.
-    function hideStick(){
-      if(pad.classList.contains('touchActive')){
-        pad.classList.remove('touchActive');
-        clear();
-      }
-    }
-    window.addEventListener('pointerdown',e=>{
-      if(e.pointerType==='touch')pad.classList.add('touchActive');
-      else hideStick();
-    },true);
-    window.addEventListener('pointermove',e=>{
-      if(e.pointerType==='mouse'&&(e.movementX||e.movementY))hideStick();
-    },true);
-    window.addEventListener('keydown',hideStick,true);
-    window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
-    for(const dialog of [radio,settingsDialog,counter])new MutationObserver(clear).observe(dialog,{attributes:true,attributeFilter:['open']});
+    window.addEventListener('blur',finish);
+    window.addEventListener('resize',finish);
+    document.addEventListener('visibilitychange',finish);
+    for(const dialog of [radio,settingsDialog,counter])new MutationObserver(finish).observe(dialog,{attributes:true,attributeFilter:['open']});
     return state;
   }
   // Find the pavement and carriageway on the same side as each venue.

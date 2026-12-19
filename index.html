@@ -329,10 +329,8 @@ body.walking #rides,body.walking #rideCard,body:has(#atlas:not([hidden]),dialog[
 body:not(.walking) #time,body:not(.walking) #quality{display:none}
 body:not(.walking) nav button:not(#rides) span{display:none}
 body:not(.walking) nav button:not(#rides){padding-inline:8px;min-width:34px}
-#pad60{width:clamp(102px,28dvh,135px);aspect-ratio:1;border-radius:50%;touch-action:none;position:fixed;z-index:6;right:max(19px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));place-items:center;background:radial-gradient(circle,#08101533 24%,#0d151bbc 70%);border:1.4px solid #ffffff70;box-shadow:0 4px 18px #0006,inset 0 0 0 5px #ffffff0d}
-#pad60:before{content:"";position:absolute;width:68%;height:68%;border-radius:50%;border:1px dashed #ffffff34}
-#stick60{width:44%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#dae3e8e8,#8597a4de);border:2px solid #fff9;box-shadow:0 4px 11px #0007,inset 0 0 0 4px #152c3619}
-#stick60:after{content:"";height:8px;width:8px;background:#132931bb;border-radius:100%}
+#pad60{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-50%);width:78px;height:78px;place-items:center;border-radius:50%;background:#0d162148;border:1.5px solid #ffffffa6}
+#stick60{width:26px;height:26px;border-radius:50%;background:#f5ffffdb;box-shadow:0 1px 4px #0004}
 body #pad60.touchActive{display:grid!important}
 .touch60 #keys{display:none}
 .touch60 #strike37{bottom:calc(clamp(102px,28dvh,135px) + 28px);right:19px}
